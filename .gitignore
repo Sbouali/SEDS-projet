@@ -10,3 +10,6 @@ __pycache__/
 # W&B et clés secrètes
 wandb/
 .env
+
+# Configuration locale
+.claude/
