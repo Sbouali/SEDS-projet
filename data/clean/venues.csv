@@ -1,0 +1,41 @@
+venue_code,venue,city,lat,lon,sports,nb_sessions
+ALX,Pont Alexandre III,Paris,48.8639,2.3136,Cycling Road|Marathon Swimming|Triathlon,7
+AQC,Aquatics Centre,Saint-Denis,48.924,2.3553,Artistic Swimming|Diving|Water Polo,65
+BCY,Bercy Arena,Paris,48.8386,2.3785,Artistic Gymnastics|Basketball|Trampoline Gymnastics,42
+BOR,Bordeaux Stadium,Bordeaux,44.8973,-0.5615,Football,7
+CDM,Champ de Mars Arena,Paris,48.853,2.3025,Judo|Wrestling,786
+CPL,Porte de La Chapelle Arena,Paris,48.8997,2.3604,Badminton|Rhythmic Gymnastics,208
+CTX,Chateauroux Shooting Centre,Châteauroux,46.8236,1.7542,Shooting,54
+DEF,Paris La Defense Arena,Nanterre,48.8958,2.2296,Swimming|Water Polo,121
+EIF,Eiffel Tower Stadium,Paris,48.8561,2.2978,Beach Volleyball,108
+ELA,Elancourt Hill,Élancourt,48.7886,1.965,Cycling Mountain Bike,2
+GRP,Grand Palais,Paris,48.8661,2.3125,Fencing|Taekwondo,442
+INV,Invalides,Paris,48.8606,2.3129,Archery|Athletics,172
+LBO,Le Bourget Sport Climbing Venue,Le Bourget,48.939,2.42,Sport Climbing,18
+LC1,La Concorde 1,Paris,48.866,2.3208,3x3 Basketball|Breaking,133
+LC2,La Concorde 2,Paris,48.866,2.3216,Cycling BMX Freestyle,4
+LC3,La Concorde 3,Paris,48.8652,2.3208,Skateboarding,4
+LC4,La Concorde 4,Paris,48.8652,2.3216,Skateboarding,4
+LGN,Golf National,Guyancourt,48.754,2.075,Golf,8
+LIL,Pierre Mauroy Stadium,Lille,50.6119,3.1305,Basketball|Handball,52
+LYO,Lyon Stadium,Lyon,45.7653,4.982,Football,11
+MAM,Marseille Marina,Marseille,43.268,5.371,Sailing,123
+MRS,Marseille Stadium,Marseille,43.2698,5.3959,Football,10
+NAN,La Beaujoire Stadium,Nantes,47.256,-1.5247,Football,8
+NIC,Nice Stadium,Nice,43.7051,7.1926,Football,6
+NPA,North Paris Arena,Villepinte,48.9722,2.515,Boxing|Modern Pentathlon,210
+PDP,Parc des Princes,Paris,48.8414,2.253,Football,10
+RGA,Stade Roland-Garros,Paris,48.847,2.249,Boxing|Tennis,235
+SP1,South Paris Arena 1,Paris,48.8322,2.288,Volleyball,52
+SP4,South Paris Arena 4,Paris,48.83,2.2875,Table Tennis,182
+SP6,South Paris Arena 6,Paris,48.8285,2.289,Handball|Weightlifting,70
+STA,Stade de France,Saint-Denis,48.9245,2.3602,Athletics|Rugby Sevens,202
+STE,Geoffroy-Guichard Stadium,Saint-Étienne,45.4608,4.3903,Football,6
+TAH,Teahupo'o,Tahiti,-17.847,-149.267,Surfing,64
+TRO,Trocadéro,Paris,48.862,2.2885,Athletics|Cycling Road,5
+VE1,Saint-Quentin-en-Yvelines Velodrome,Montigny-le-Bretonneux,48.7881,2.0349,Cycling Track,77
+VE2,Saint-Quentin-en-Yvelines BMX Stadium,Montigny-le-Bretonneux,48.7868,2.0335,Cycling BMX Racing,16
+VER,Château de Versailles,Versailles,48.8148,2.0853,Equestrian|Modern Pentathlon,42
+VN1,Vaires-sur-Marne - Flat water,Vaires-sur-Marne,48.861,2.639,Canoe Sprint|Rowing,149
+VN2,Vaires-sur-Marne - White water,Vaires-sur-Marne,48.8625,2.644,Canoe Slalom,32
+YDM,Yves-du-Manoir Stadium,Colombes,48.929,2.248,Hockey,76

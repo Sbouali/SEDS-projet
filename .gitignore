@@ -1,0 +1,12 @@
+# Données brutes de Kaggle (à télécharger soi-même) : on garde seulement data/clean
+data/*
+!data/clean/
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# W&B et clés secrètes
+wandb/
+.env
