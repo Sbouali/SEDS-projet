@@ -1,0 +1,136 @@
+﻿PROMPT DU PROJET SEDS - JO DE PARIS 2024
+(À lire, ou à coller en entier dans ton assistant IA, puis ajoute ta demande à la fin.)
+
+Tu m'aides sur un projet universitaire fait à trois (membres A, B et C). Voici le contexte, ce qui est déjà fait et les choix que nous avons faits. Respecte ces choix, garde un code simple et explique-moi ce que tu écris, en français.
+
+
+1. LE PROJET
+
+Nous créons une application web Gradio sur les JO de Paris 2024, avec :
+- 4 onglets d'analyse : vue d'ensemble, carte du monde, athlètes, calendrier et sites ;
+- 1 onglet IA qui prédit la probabilité qu'un athlète gagne une médaille ;
+- un suivi dans Weights & Biases (W&B) : expériences, dataset, modèle, prédictions.
+
+Dataset : kaggle.com/datasets/piterfm/paris-2024-olympic-summer-games
+Code : https://github.com/Sbouali/SEDS-projet
+
+
+2. LES ÉTAPES DÉJÀ FAITES
+
+Étape 1 - Comprendre les données
+Nous avons regardé les colonnes, les valeurs manquantes et les doublons des fichiers principaux avant de modifier quoi que ce soit.
+
+Étape 2 - Choisir les fichiers
+Le dataset contient environ 58 fichiers CSV. Nous en lisons 5 :
+- athletes.csv : les athlètes
+- medals.csv : une ligne = une médaille
+- medallists.csv : une ligne = un athlète médaillé
+- events.csv : les épreuves
+- schedules.csv : le calendrier
+Le dossier results (résultats détaillés par sport), les entraîneurs, les officiels, la flamme, etc. ne servent pas à nos onglets.
+
+Étape 3 - Nettoyer (fichier clean_data.py)
+Le script lit les fichiers d'origine sans les modifier et crée 6 fichiers propres dans data/clean/. Le détail est dans les parties 3 et 4.
+
+Étape 4 - Écrire les fonctions communes (fichier data_utils.py)
+- load_data() charge les 6 fichiers propres.
+- apply_filters(df, countries, sports, medals) applique les filtres. Un filtre vide garde tout.
+- medal_table(medals) calcule le classement des pays.
+Choix : une seule fonction de filtrage pour que tous les onglets donnent les mêmes résultats.
+
+Étape 5 - Créer l'application (app.py et tabs/overview.py)
+- app.py contient les filtres globaux (pays, sport, médaille) et la liste des onglets.
+- tabs/overview.py est l'onglet 1 : 5 KPI, donut des médailles, Top 10 des pays, tableau complet.
+Choix : un fichier par onglet, pour travailler en même temps avec moins de conflits sur GitHub.
+
+
+3. LES VALEURS MANQUANTES : CE QU'ON A FAIT ET POURQUOI
+
+Taille (height)
+- Problème : 0 veut dire "inconnu". Il manque 6 032 tailles sur 11 110 athlètes (54 %).
+- Choix : remplacer 0 par une valeur vide, sans inventer de valeur.
+- Pourquoi : un 0 fausserait les moyennes. Et le manque dépend du sport : la taille est toujours connue en basketball ou en badminton, mais jamais en lutte, en haltérophilie ou en triathlon. La remplacer par la moyenne donnerait donc de fausses tailles à des sports entiers.
+
+Poids (weight)
+- Problème : il manque pour 10 794 athlètes sur 11 110 (97 %).
+- Choix : remplacer 0 par une valeur vide, garder la colonne pour la fiche de l'athlète, mais NE PAS l'utiliser dans le modèle.
+- Pourquoi : il n'y a que 316 valeurs connues, ce n'est pas assez pour apprendre.
+
+Entraîneur (coach)
+- Problème : il manque pour 2 888 athlètes.
+- Choix : laisser vide et afficher "Unknown" dans la fiche de l'athlète.
+- Pourquoi : on ne peut pas deviner un nom.
+
+Code pays pour la carte (iso3)
+- Il est vide exprès pour les athlètes neutres (AIN) et l'équipe des réfugiés (EOR), soit 69 athlètes et 6 médailles : ils n'ont pas de pays sur la carte.
+
+Colonnes de texte (hobbies, rituels, héros, philosophie, etc.)
+- Choix : supprimées, car souvent vides (jusqu'à 92 %) et inutiles pour nos onglets.
+
+
+4. LES AUTRES NETTOYAGES ET LES CHOIX
+
+Athlètes : 11 113 lignes au départ, 11 110 à la fin
+- 3 athlètes supprimés, car le dataset les marque comme retirés (current = False).
+- Les listes comme "['Wrestling']" deviennent "Wrestling". S'il y a plusieurs valeurs, elles sont séparées par "|" (32 athlètes ont deux sports).
+- Colonnes ajoutées : age (le jour de l'ouverture, 26 juillet 2024), continent, iso3, delegation_size (nombre d'athlètes du pays), le nombre de médailles, et won_medal (1 = médaillé, 0 = non).
+
+Médailles : 1 044 lignes
+- "Gold Medal" devient "Gold".
+- Une équipe compte pour UNE médaille dans medals.csv, mais pour plusieurs lignes dans medallists.csv. Pour compter les médailles d'un pays, il faut donc utiliser medals.csv.
+- Nous n'utilisons pas medals_total.csv, car il oublie une médaille de bronze de l'Indonésie (badminton). Nous recalculons les totaux. Tous les autres pays correspondent.
+
+Médaillés : 2 315 lignes au départ, 2 268 à la fin
+- 47 lignes supprimées, car le dataset les marque comme non médaillées (is_medallist = False), surtout en relais.
+
+Calendrier : 3 895 lignes au départ, 3 823 à la fin
+- 70 sessions annulées supprimées (les 8 doublons du fichier en font partie).
+- 2 cérémonies supprimées, car elles n'ont pas de site.
+- Toutes les heures sont à l'heure de Paris.
+
+Sites : 40 sites
+- Les noms n'étaient pas toujours les mêmes dans venues.csv et dans le calendrier. Nous avons refait la liste à partir du calendrier.
+- Le dataset n'a pas de coordonnées GPS : nous les avons ajoutées à la main. Elles sont APPROXIMATIVES.
+
+Continents
+- Ajoutés à la main, selon les associations olympiques (exemple : Israël et la Türkiye sont dans l'association européenne).
+
+
+5. LES FICHIERS PROPRES (data/clean)
+
+- athletes.csv (11 110) : code, name, gender, age, birth_date, country_code, country, height, weight, sport, sports, events, coach, is_alternate, delegation_size, gold, silver, bronze, total_medals, won_medal, continent, iso3
+- medals.csv (1 044) : medal_type, medal_date, name, gender, sport, event, code, country_code, country, continent, iso3
+- medallists.csv (2 268) : code, name, medal_type, medal_date, sport, event, country_code, country
+- events.csv (329) : event, sport, sport_code
+- schedule.csv (3 823) : start, end, day, sport, event, phase, gender, is_medal_event, venue_code, venue
+- venues.csv (40) : venue_code, venue, city, lat, lon, sports, nb_sessions
+
+
+6. RÈGLES POUR LA SUITE
+
+Pour tout le monde
+- Utiliser load_data() et apply_filters(), ne pas relire les CSV de Kaggle.
+- Un onglet = un fichier dans tabs/, avec une fonction build(data, filters). Prendre tabs/overview.py comme modèle, puis ajouter l'onglet dans la liste TABS de app.py.
+- Graphiques en Plotly, textes de l'application en anglais.
+- Travailler sur sa branche Git. Ne jamais mettre la clé W&B dans GitHub.
+
+Membre B (onglet IA : tabs/ai_model.py)
+- À prédire : won_medal. Seulement 18 % des athlètes ont une médaille (2 013 sur 11 110), donc regarder F1 et PR-AUC, pas seulement l'accuracy.
+- NE PAS donner au modèle gold, silver, bronze ni total_medals : ils contiennent déjà la réponse.
+- Variables conseillées : sport, age, gender, country_code ou continent, delegation_size.
+- Commencer par une régression logistique, puis Random Forest ou XGBoost, avec W&B et SHAP.
+
+Membre C (onglets tabs/athletes.py et tabs/schedule.py)
+- Le dataset n'a pas de photo d'athlète : prévoir une image par défaut.
+- Afficher "Unknown" quand la taille, le poids ou l'entraîneur est vide.
+- Le calendrier n'a pas de pays : le filtre pays n'y change rien.
+- Vérifier quelques positions des sites sur la carte.
+
+Membre A
+- Fait : nettoyage, fonctions communes, filtres, onglet 1.
+- Reste : onglet 2 (tabs/global_analysis.py), dataset dans W&B, un modèle entraîné, README.
+
+
+7. MA DEMANDE
+
+Je suis le membre ... et je veux ...

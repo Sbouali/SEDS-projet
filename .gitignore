@@ -13,3 +13,6 @@ wandb/
 
 # Configuration locale
 .claude/
+
+# Modèles entraînés (stockés dans W&B)
+models/

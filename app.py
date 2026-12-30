@@ -11,11 +11,11 @@ Pour ajouter un onglet :
 import gradio as gr
 
 from data_utils import MEDALS, load_data
-from tabs import overview
+from tabs import global_analysis, overview
 
 TABS = [
     ("Overview", overview.build),
-    # ("Global Analysis", global_analysis.build),   <- membre A
+    ("Global Analysis", global_analysis.build),
     # ("Athletes", athletes.build),                 <- membre C
     # ("Schedule & Venues", schedule.build),        <- membre C
     # ("AI Prediction", ai_model.build),            <- membre B
