@@ -2,5 +2,7 @@ gradio>=6.0,<7
 joblib>=1.4
 pandas>=2.2
 plotly>=6.0
-scikit-learn>=1.5
+scikit-learn==1.9.1
 wandb>=0.18
+shap>=0.46
+matplotlib>=3.8
