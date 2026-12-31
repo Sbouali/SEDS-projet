@@ -1,6 +1,6 @@
 
 """
-AI Prediction tab: Olympic medal prediction with Random Forest and SHAP.
+AI Prediction tab: Olympic medal prediction and model comparison.
 """
 
 import gradio as gr
@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 from ml.common import ROOT
 
 MODEL_PATH = ROOT / "models" / "random_forest.joblib"
+COMPARISON_PATH = ROOT / "models" / "model_comparison.csv"
 
 
 def build(data, filters):
@@ -26,6 +27,15 @@ def build(data, filters):
     sports = sorted(athletes["sport"].dropna().astype(str).unique())
     genders = sorted(athletes["gender"].dropna().astype(str).unique())
     continents = sorted(athletes["continent"].dropna().astype(str).unique())
+
+    gr.Markdown("## Model Comparison")
+
+    comparison = pd.read_csv(COMPARISON_PATH)
+    gr.Dataframe(
+        value=comparison.round(4),
+        label="Logistic Regression vs Decision Tree vs Random Forest",
+        interactive=False
+    )
 
     gr.Markdown("## Olympic Medal Prediction")
 
@@ -45,7 +55,6 @@ def build(data, filters):
             prediction_output = gr.Markdown()
             explanation_output = gr.Markdown()
             shap_plot = gr.Plot(label="SHAP Feature Importance")
-            
 
     def predict(sport_value, gender_value, continent_value,
                 age_value, delegation_value):
