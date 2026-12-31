@@ -77,4 +77,9 @@ with gr.Blocks(title="Paris 2024 Olympics") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(css=CSS, js=LIGHT_MODE)
+   demo.launch(
+    css=CSS,
+    js=LIGHT_MODE,
+    server_port=7861,
+    inbrowser=True
+)
