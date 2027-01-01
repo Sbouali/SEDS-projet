@@ -51,7 +51,8 @@ def build(data, filters):
         choices=[
             "Logistic Regression",
             "Decision Tree",
-            "Random Forest"
+            "Random Forest",
+            "HistGradientBoosting"
         ],
         value="Random Forest",
         label="SELECT MODEL",
