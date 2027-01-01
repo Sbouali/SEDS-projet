@@ -9,12 +9,13 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, average_precision_score
 
 from ml.common import (
     ROOT, CATEGORICAL, NUMERIC, FEATURES, TARGET,
     load_athletes, split
 )
+from ml import train_hist_gradient
 
 
 def main():
@@ -49,6 +50,9 @@ def main():
     results = []
     trained_models = {}
 
+    # Modèle du membre C : il garde sa propre préparation des données
+    models["HistGradientBoosting"] = train_hist_gradient.make_model(train_hist_gradient.CONFIG)
+
     for name, classifier in models.items():
         preprocessor = ColumnTransformer([
             ("categories", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
@@ -58,10 +62,13 @@ def main():
             ]), NUMERIC)
         ])
 
-        pipeline = Pipeline([
-            ("prepare", preprocessor),
-            ("model", classifier)
-        ])
+        if name == "HistGradientBoosting":
+            pipeline = classifier
+        else:
+            pipeline = Pipeline([
+                ("prepare", preprocessor),
+                ("model", classifier)
+            ])
 
         pipeline.fit(X_train, y_train)
 
@@ -74,7 +81,8 @@ def main():
             "Precision": precision_score(y_test, predictions, zero_division=0),
             "Recall": recall_score(y_test, predictions, zero_division=0),
             "F1-score": f1_score(y_test, predictions, zero_division=0),
-            "ROC-AUC": roc_auc_score(y_test, probabilities)
+            "ROC-AUC": roc_auc_score(y_test, probabilities),
+            "PR-AUC": average_precision_score(y_test, probabilities)
         })
 
         trained_models[name] = pipeline
