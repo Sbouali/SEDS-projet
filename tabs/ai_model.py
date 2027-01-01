@@ -10,6 +10,7 @@ import pandas as pd
 import shap
 import matplotlib.pyplot as plt
 
+from ml import monitoring
 from ml.common import ROOT
 
 MODEL_PATH = ROOT / "models" / "random_forest.joblib"
@@ -223,19 +224,10 @@ def build(data, filters):
 
         return result, explanation, fig
 
-    predict_button.click(
-        fn=predict,
-        inputs=[
-            selected_model,
-            sport,
-            gender,
-            continent,
-            age,
-            delegation_size
-        ],
-        outputs=[
-            prediction_output,
-            explanation_output,
-            shap_plot
-        ]
+    # Prédiction + enregistrement dans W&B + boutons d'avis
+    monitoring.attach(
+        predict,
+        predict_button,
+        inputs=[selected_model, sport, gender, continent, age, delegation_size],
+        outputs=[prediction_output, explanation_output, shap_plot]
     )
