@@ -29,6 +29,16 @@ Global filters (country, sport, medal type) update the analysis tabs.
 | Schedule & Venues | Event timeline, venue map | Done |
 | AI Prediction | Medal probability with 4 models, SHAP explanation (Random Forest), user feedback | Done |
 
+## Team
+
+Each member worked on both the Gradio application and the machine learning / W&B part.
+
+| Member | Gradio application | Machine learning and W&B |
+|---|---|---|
+| Sbouali | Global filters, Overview, Global Analysis | Data cleaning, dataset versioning, Random Forest, sweep, Model Registry |
+| Nour | AI Prediction tab with SHAP explanation | Logistic Regression and Decision Tree, model comparison |
+| yassamin49 | Athletes, Schedule & Venues | HistGradientBoosting, logging of predictions, latency and feedback |
+
 ## Project structure
 
 ```
@@ -76,13 +86,15 @@ small trees (depth 2) and a low learning rate; deeper trees overfit.
 | Model | PR-AUC (validation) | PR-AUC (test) | ROC-AUC (test) |
 |---|---|---|---|
 | Random guess | 0.18 | 0.18 | 0.50 |
+| Logistic Regression | - | 0.270 | 0.656 |
+| Decision Tree | - | 0.315 | 0.629 |
 | Random Forest | 0.236 | 0.343 | 0.678 |
 | HistGradientBoosting, before the sweep | 0.249 | 0.376 | 0.642 |
 | **HistGradientBoosting, after the sweep** | **0.262** | 0.318 | 0.650 |
 
 We choose the model with the validation score, never with the test score, so the tuned
 HistGradientBoosting is in the W&B Model Registry (`medal-prediction`, alias `production`).
-Its test PR-AUC is lower than the two others: the differences between models are small
+Its test PR-AUC is lower than that of the Random Forest and of its own version before the sweep: the differences between models are small
 and depend on the split, so no model is clearly better. All of them beat a random guess,
 but predictions remain modest.
 
