@@ -16,12 +16,13 @@ from ml.common import (CATEGORICAL, DATASET_NAME, FEATURES, NUMERIC, ROOT, SEED,
                        WANDB_PROJECT, load_athletes, scores, split, team_groups)
 from ml.train_random_forest import best_threshold
 
+# Réglages trouvés par le sweep W&B (python -m ml.sweep)
 CONFIG = {
     "model": "HistGradientBoosting",
-    "learning_rate": 0.03,   # petits pas : apprend lentement mais mieux
-    "max_iter": 200,         # nombre d'arbres
-    "max_depth": 4,
-    "min_samples_leaf": 30,
+    "learning_rate": 0.011,  # petits pas : apprend lentement mais mieux
+    "max_iter": 300,         # nombre d'arbres
+    "max_depth": 2,
+    "min_samples_leaf": 20,
     "class_weight": "balanced",  # les médaillés sont rares (18 %)
 }
 

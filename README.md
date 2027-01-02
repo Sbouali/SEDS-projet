@@ -3,8 +3,8 @@
 Team project (SEDS 2026). A Gradio web application that explores the Paris 2024 Olympic Games
 and predicts whether an athlete wins a medal, with experiments tracked in Weights & Biases.
 
-- **Live app:** TODO (Hugging Face Spaces link)
-- **W&B project:** TODO (public link)
+- **Live app:** temporary public Gradio link, created with `python app.py --share`
+- **W&B project:** https://wandb.ai/s-bouali-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-paris-2024
 - **Video demo:** TODO
 
 ## Run the app
@@ -14,7 +14,8 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open http://127.0.0.1:7860. The clean data is already in `data/clean`.
+The app opens at http://127.0.0.1:7861. The clean data and the trained models are in the repository.
+Each prediction is logged to W&B if you are logged in (`wandb login`).
 
 ## Application
 
@@ -24,9 +25,9 @@ Global filters (country, sport, medal type) update the analysis tabs.
 |---|---|---|
 | Overview | KPIs, medal donut, top 10 standings | Done |
 | Global Analysis | World map, medal hierarchy, side-by-side comparisons | Done |
-| Athletes | Profile cards, age and gender distributions | TODO |
-| Schedule & Venues | Event timeline, venue map | TODO |
-| AI Prediction | Medal probability with explanation | TODO |
+| Athletes | Profile cards, age and gender distributions | Done |
+| Schedule & Venues | Event timeline, venue map | Done |
+| AI Prediction | Medal probability with 4 models, SHAP explanation (Random Forest), user feedback | Done |
 
 ## Project structure
 
@@ -38,6 +39,11 @@ tabs/                      one file per tab, each with build(data, filters)
 ml/common.py               shared features, train/test split and scores
 ml/upload_dataset.py       versions the clean data in W&B
 ml/train_random_forest.py  Random Forest model
+ml/train_hist_gradient.py  HistGradientBoosting model
+ml/compare_models.py       trains and compares the 4 models used by the app
+ml/sweep.py                W&B hyperparameter sweep
+ml/register_model.py       puts the best model in the W&B Model Registry
+ml/monitoring.py           logs the app predictions, latency and feedback to W&B
 ```
 
 ## Data
@@ -64,13 +70,30 @@ The medal columns are never given to the model, because they contain the answer.
 and the score looks far too good (PR-AUC 0.56). We keep each country/sport/gender group on one
 side only, which gives an honest score.
 
-| Model | PR-AUC (test) | ROC-AUC (test) | F1 (test) |
+**Sweep.** `ml/sweep.py` tried 15 settings of HistGradientBoosting with W&B. The best ones are
+small trees (depth 2) and a low learning rate; deeper trees overfit.
+
+| Model | PR-AUC (validation) | PR-AUC (test) | ROC-AUC (test) |
 |---|---|---|---|
-| Random guess | 0.18 | 0.50 | - |
-| Random Forest | 0.34 | 0.68 | 0.40 |
+| Random guess | 0.18 | 0.18 | 0.50 |
+| Random Forest | 0.236 | 0.343 | 0.678 |
+| HistGradientBoosting, before the sweep | 0.249 | 0.376 | 0.642 |
+| **HistGradientBoosting, after the sweep** | **0.262** | 0.318 | 0.650 |
+
+We choose the model with the validation score, never with the test score, so the tuned
+HistGradientBoosting is in the W&B Model Registry (`medal-prediction`, alias `production`).
+Its test PR-AUC is lower than the two others: the differences between models are small
+and depend on the split, so no model is clearly better. All of them beat a random guess,
+but predictions remain modest.
+
+To reproduce (the order matters):
 
 ```
 wandb login
 python -m ml.upload_dataset
 python -m ml.train_random_forest
+python -m ml.sweep
+python -m ml.train_hist_gradient
+python -m ml.compare_models
+python -m ml.register_model
 ```
